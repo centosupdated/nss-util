@@ -1,9 +1,9 @@
-%global nspr_version 4.10
+%global nspr_version 4.10.2
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
-Version:          3.15.2
-Release:          1%{?dist}
+Version:          3.15.4
+Release:          2%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -16,16 +16,16 @@ BuildRequires:    gawk
 BuildRequires:    psmisc
 BuildRequires:    perl
 
-Source0:          %{name}-%{version}.tar.bz2
-# The nss-util tar ball is a subset of nss-{version}.tar.bz2
-# We use the nss-split-util.sh script for keeping only what we need.
-# nss-util is produced via via nss-split-util.sh {name}-{version}
+Source0:          %{name}-%{version}.tar.gz
+# The nss-util tar ball is a subset of nss-{version}.tar.gz.
+# We use the nss-split-util.sh script for keeping only what we need
+# nss-util is produced via via nss-split-util.sh {version}
 # Detailed Steps:
 # rhppkg clone nss-util
 # cd nss-util
 # Make the source tarball for nss-util out of the nss one:
 # sh ./nss-split-util.sh ${version}
-# A file named ${name}-${version}.tar.bz2 should appear
+# A file named ${name}-${version}.tar.gz should appear
 # ready to upload to the lookaside cache.
 Source1:          nss-split-util.sh
 Source2:          nss-util.pc.in
@@ -33,6 +33,7 @@ Source3:          nss-util-config.in
 
 Patch1: build-nss-util-only.patch
 Patch2: hasht-dont-include-prtypes.patch
+Patch3: nss-util-ecc-list-3.15.3.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -55,6 +56,7 @@ Header and library files for doing development with Network Security Services.
 %setup -q
 %patch1 -p0 -b .utilonly
 %patch2 -p0 -b .prtypes
+%patch3 -p0 -b .ecc_list
 
 
 %build
@@ -112,8 +114,8 @@ NSSUTIL_VMAJOR=`cat nss/lib/util/nssutil.h | grep "#define.*NSSUTIL_VMAJOR" | aw
 NSSUTIL_VMINOR=`cat nss/lib/util/nssutil.h | grep "#define.*NSSUTIL_VMINOR" | awk '{print $3}'`
 NSSUTIL_VPATCH=`cat nss/lib/util/nssutil.h | grep "#define.*NSSUTIL_VPATCH" | awk '{print $3}'`
 
-export NSSUTIL_VMAJOR 
-export NSSUTIL_VMINOR 
+export NSSUTIL_VMAJOR
+export NSSUTIL_VMINOR
 export NSSUTIL_VPATCH
 
 %{__cat} %{SOURCE3} | sed -e "s,@libdir@,%{_libdir},g" \
@@ -220,9 +222,24 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
-* Mon Oct 21 2013 Elio Maldonado <emaldona@redhat.com> - 3.15.2-1
-- Update to nss-util from nss-3.15.2
-- Resolves: rhbz#1012678 - pick up NSS-UTIL 3.15.2
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.15.4-2
+- Mass rebuild 2014-01-24
+
+* Sun Jan 19 2014 Elio Maldonado <emaldona@redhat.com> - 3.15.3-4
+- Update to nss-3.15.4
+- Modified the nss-split-util script to use the nss upstream pristine sources
+- Resolves: Bug 1054457 - CVE-2013-1740 nss: false start PR_Recv information disclosure security issue [rhel-7.0]
+
+* Thu Jan 09 2014 Elio Maldonado <emaldona@redhat.com> - 3.15.3-3
+- Add the nss-util portion of a fix for a bug in nss and nss-util
+- Resolves: Bug 752980 - Support ECDSA via pluggable ECC in the nss package
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.15.3-2
+- Mass rebuild 2013-12-27
+
+* Mon Nov 25 2013 Elio Maldonado <emaldona@redhat.com> - 3.15.3-1
+- Update to NSS_3_15_3_RTM
+- Resolves: Bug 1031463 - CVE-2013-5605 CVE-2013-5606 CVE-2013-1741
 
 * Tue Aug 06 2013 Elio Maldonado <emaldona@redhat.com> - 3.15.1-2
 - Remove an obsolete script and adjust sources numbering accordingly.
