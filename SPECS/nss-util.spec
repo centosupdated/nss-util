@@ -1,9 +1,9 @@
-%global nspr_version 4.10.2
+%global nspr_version 4.10.6
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
-Version:          3.15.4
-Release:          2%{?dist}
+Version:          3.16.2
+Release:          1%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -21,7 +21,7 @@ Source0:          %{name}-%{version}.tar.gz
 # We use the nss-split-util.sh script for keeping only what we need
 # nss-util is produced via via nss-split-util.sh {version}
 # Detailed Steps:
-# rhppkg clone nss-util
+# rhpkg clone nss-util
 # cd nss-util
 # Make the source tarball for nss-util out of the nss one:
 # sh ./nss-split-util.sh ${version}
@@ -33,7 +33,6 @@ Source3:          nss-util-config.in
 
 Patch1: build-nss-util-only.patch
 Patch2: hasht-dont-include-prtypes.patch
-Patch3: nss-util-ecc-list-3.15.3.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -56,7 +55,6 @@ Header and library files for doing development with Network Security Services.
 %setup -q
 %patch1 -p0 -b .utilonly
 %patch2 -p0 -b .prtypes
-%patch3 -p0 -b .ecc_list
 
 
 %build
@@ -222,6 +220,10 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Wed Jul 30 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2-1
+- Update to nss-3.16.2
+- Resolves: Bug 1124659 - Rebase RHEL-7.0 to at least NSS 3.16.1 (FF 31)
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.15.4-2
 - Mass rebuild 2014-01-24
 
