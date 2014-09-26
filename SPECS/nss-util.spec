@@ -3,7 +3,7 @@
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
 Version:          3.16.2
-Release:          1%{?dist}
+Release:          2%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -33,6 +33,9 @@ Source3:          nss-util-config.in
 
 Patch1: build-nss-util-only.patch
 Patch2: hasht-dont-include-prtypes.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1064636
+Patch6: cve-2014-1568-utils.patch
+Patch7: pkcs1sig-include-prtypes.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -55,6 +58,10 @@ Header and library files for doing development with Network Security Services.
 %setup -q
 %patch1 -p0 -b .utilonly
 %patch2 -p0 -b .prtypes
+pushd nss
+%patch6 -p1 -b .cve-2014-1568
+popd
+%patch7 -p0 -b .include_prtypes
 
 
 %build
@@ -200,6 +207,7 @@ done
 %{_includedir}/nss3/pkcs11p.h
 %{_includedir}/nss3/pkcs11t.h
 %{_includedir}/nss3/pkcs11u.h
+%{_includedir}/nss3/pkcs1sig.h
 %{_includedir}/nss3/portreg.h
 %{_includedir}/nss3/secasn1.h
 %{_includedir}/nss3/secasn1t.h
@@ -220,6 +228,9 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Tue Sep 23 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2-2
+- Resolves: bug 1145433 - CVE-2014-1568
+
 * Wed Jul 30 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2-1
 - Update to nss-3.16.2
 - Resolves: Bug 1124659 - Rebase RHEL-7.0 to at least NSS 3.16.1 (FF 31)
