@@ -3,7 +3,7 @@
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
 Version:          3.16.2.3
-Release:          1%{?dist}
+Release:          2%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -91,7 +91,7 @@ export NSS_USE_SYSTEM_SQLITE
 NSS_BUILD_NSSUTIL_ONLY=1
 export NSS_BUILD_NSSUTIL_ONLY
 
-%ifarch x86_64 ppc64 ia64 s390x sparc64 aarch64
+%if %{__isa_bits} == 64
 USE_64=1
 export USE_64
 %endif
@@ -223,15 +223,24 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
-* Wed Nov 19 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2.1-1
-- Resolves: Bug 1165525 - Upgrade to NSS 3.16.2.3 for Firefox 31.3
+* Thu Jan 22 2015 Elio Maldonado <emaldona@redhat.com> - 3.16.2.3-2
+- Bump the release number to be higher than the one for rhel-7.0
+- Resolves: Bug 1158161 - Upgrade to NSS 3.16.2.3 for Firefox 31.3
 
-* Tue Sep 23 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2-2
-- Resolves: bug 1145433 - CVE-2014-1568
+* Thu Nov 13 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2.3-1
+- Resolves: Bug 1158161 - Upgrade to NSS 3.16.2.3 for Firefox 31.3
 
-* Wed Jul 30 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2-1
+* Tue Sep 23 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2-3
+- Resolves: bug 1145434 - CVE-2014-1568
+
+* Tue Aug 05 2014 Peter Robinson <pbrobinson@redhat.com> 3.16.2-2
+- Generic 32/64 bit platform detection (fix ppc64le build)
+- Resolves: Bug 1126244 - Ensure nss-util is built for 64 bit on ppc64le
+- Fix contributed by Peter Robinson <pbrobinson@redhat.com>
+
+* Tue Jul 08 2014 Elio Maldonado <emaldona@redhat.com> - 3.16.2-1
 - Update to nss-3.16.2
-- Resolves: Bug 1124659 - Rebase RHEL-7.0 to at least NSS 3.16.1 (FF 31)
+- Resolves: Bug 1103251
 
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.15.4-2
 - Mass rebuild 2014-01-24
