@@ -1,9 +1,9 @@
-%global nspr_version 4.10.6
+%global nspr_version 4.10.8
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
-Version:          3.16.2.3
-Release:          2%{?dist}
+Version:          3.18.0
+Release:          1%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -223,6 +223,9 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Mon Apr 13 2015 Elio Maldonado <emaldona@redhat.com> - 3.18.0-1
+- Resolves: Bug 1211373 - [RHEL7.1] nss-util 3.18 rebase required for firefox 38 ESR 
+
 * Thu Jan 22 2015 Elio Maldonado <emaldona@redhat.com> - 3.16.2.3-2
 - Bump the release number to be higher than the one for rhel-7.0
 - Resolves: Bug 1158161 - Upgrade to NSS 3.16.2.3 for Firefox 31.3
