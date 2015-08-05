@@ -3,7 +3,7 @@
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
 Version:          3.19.1
-Release:          1%{?dist}
+Release:          3%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -34,6 +34,7 @@ Source3:          nss-util-config.in
 Patch1: build-nss-util-only.patch
 Patch2: hasht-dont-include-prtypes.patch
 Patch7: pkcs1sig-include-prtypes.patch
+Patch8: nss-util-3.19.1-tls12-mechanisms.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -57,6 +58,9 @@ Header and library files for doing development with Network Security Services.
 %patch1 -p0 -b .utilonly
 %patch2 -p0 -b .prtypes
 %patch7 -p0 -b .include_prtypes
+pushd nss
+%patch8 -p1 -b .tls12_mechs
+popd
 
 
 %build
@@ -223,6 +227,12 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Thu Jun 18 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-3
+- Remove unused patch
+
+* Thu Jun 18 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-2
+- Add support for TLS 1.2 SHA384 per PKCS #11 v2.40
+
 * Fri Jun 05 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-1
 - Rebase to nss-3.19.1
 - Resolves: Bug 1224451
