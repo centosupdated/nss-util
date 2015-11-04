@@ -1,15 +1,17 @@
 %global nspr_version 4.10.8
+# adjust to the very latest build needed
+%global nspr_build_version -2
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
 Version:          3.19.1
-Release:          3%{?dist}
+Release:          4%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
-Requires:         nspr >= %{nspr_version}
+Requires:         nspr >= %{nspr_version}%{nspr_build_version}
 BuildRoot:        %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
-BuildRequires:    nspr-devel >= %{nspr_version}
+BuildRequires:    nspr-devel >= %{nspr_version}%{nspr_build_version}
 BuildRequires:    zlib-devel
 BuildRequires:    pkgconfig
 BuildRequires:    gawk
@@ -35,6 +37,8 @@ Patch1: build-nss-util-only.patch
 Patch2: hasht-dont-include-prtypes.patch
 Patch7: pkcs1sig-include-prtypes.patch
 Patch8: nss-util-3.19.1-tls12-mechanisms.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1205157
+Patch9: nss-3.20.1-security-fix.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -60,6 +64,7 @@ Header and library files for doing development with Network Security Services.
 %patch7 -p0 -b .include_prtypes
 pushd nss
 %patch8 -p1 -b .tls12_mechs
+%patch9 -p1 -b .various_flaws
 popd
 
 
@@ -227,6 +232,9 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Fri Oct 16 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-4
+- Resolves: Bug 1269357 - CVE-2015-7182 CVE-2015-7181
+
 * Thu Jun 18 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-3
 - Remove unused patch
 
