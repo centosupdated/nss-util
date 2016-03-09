@@ -5,7 +5,7 @@
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
 Version:          3.19.1
-Release:          4%{?dist}
+Release:          9%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -36,9 +36,12 @@ Source3:          nss-util-config.in
 Patch1: build-nss-util-only.patch
 Patch2: hasht-dont-include-prtypes.patch
 Patch7: pkcs1sig-include-prtypes.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=951455
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=923089
 Patch8: nss-util-3.19.1-tls12-mechanisms.patch
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1205157
 Patch9: nss-3.20.1-security-fix.patch
+Patch10: cve-2016-1950.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -65,6 +68,7 @@ Header and library files for doing development with Network Security Services.
 pushd nss
 %patch8 -p1 -b .tls12_mechs
 %patch9 -p1 -b .various_flaws
+%patch10 -p1 -b .cve-2016-1950
 popd
 
 
@@ -100,9 +104,11 @@ export NSS_USE_SYSTEM_SQLITE
 NSS_BUILD_NSSUTIL_ONLY=1
 export NSS_BUILD_NSSUTIL_ONLY
 
-%if %{__isa_bits} == 64
+%ifnarch noarch
+%if 0%{__isa_bits} == 64
 USE_64=1
 export USE_64
+%endif
 %endif
 
 # make util
@@ -232,8 +238,24 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
-* Fri Oct 16 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-4
-- Resolves: Bug 1269357 - CVE-2015-7182 CVE-2015-7181
+* Thu Mar 03 2016 Kai Engert <kaie@redhat.com> - 3.19.1-9
+- Actually apply the fix for CVE-2016-1950 from NSS 3.19.2.3 ...
+
+* Thu Feb 25 2016 Kai Engert <kaie@redhat.com> - 3.19.1-8
+- Fix a spec file syntax error
+
+* Thu Feb 25 2016 Kai Engert <kaie@redhat.com> - 3.19.1-7
+- Rebuild to ensure use of correct NSPR.
+
+* Wed Feb 24 2016 Kai Engert <kaie@redhat.com> - 3.19.1-6
+- Include the fix for CVE-2016-1950 from NSS 3.19.2.3
+
+* Fri Nov 20 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-5
+- Merge security fix from the RHEL-7.1 branch
+- Resolves: Bug 1269358 - CVE-2015-7182 CVE-2015-7181
+
+* Thu Jul 16 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-4
+- Add links to filed upstream bugs to better track patches in spec file
 
 * Thu Jun 18 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-3
 - Remove unused patch
@@ -242,11 +264,10 @@ done
 - Add support for TLS 1.2 SHA384 per PKCS #11 v2.40
 
 * Fri Jun 05 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-1
-- Rebase to nss-3.19.1
-- Resolves: Bug 1224451
+- Resolves: Bug 1228913: Rebase to nss-3.19.1 for CVE-2015-4000 [RHEL-7.1]
 
-* Mon Apr 13 2015 Elio Maldonado <emaldona@redhat.com> - 3.18.0-1
-- Resolves: Bug 1211373 - [RHEL7.1] nss-util 3.18 rebase required for firefox 38 ESR 
+* Mon Mar 30 2015 Elio Maldonado <emaldona@redhat.com> - 3.18.0-1
+- Resolves: Bug 1200931 - [RHEL7.1] nss-util 3.18 rebase required for firefox 38 ESR 
 
 * Thu Jan 22 2015 Elio Maldonado <emaldona@redhat.com> - 3.16.2.3-2
 - Bump the release number to be higher than the one for rhel-7.0
