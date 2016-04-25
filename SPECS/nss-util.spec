@@ -1,11 +1,11 @@
-%global nspr_version 4.10.8
+%global nspr_version 4.11.0
 # adjust to the very latest build needed
-%global nspr_build_version -2
+%global nspr_build_version -1
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
-Version:          3.19.1
-Release:          9%{?dist}
+Version:          3.21.0
+Release:          2.2%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -33,14 +33,14 @@ Source1:          nss-split-util.sh
 Source2:          nss-util.pc.in
 Source3:          nss-util-config.in
 
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1186917
 Patch1: build-nss-util-only.patch
+# Local patches
 Patch2: hasht-dont-include-prtypes.patch
 Patch7: pkcs1sig-include-prtypes.patch
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=951455
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=923089
 Patch8: nss-util-3.19.1-tls12-mechanisms.patch
-# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1205157
-Patch9: nss-3.20.1-security-fix.patch
 Patch10: cve-2016-1950.patch
 
 %description
@@ -65,9 +65,8 @@ Header and library files for doing development with Network Security Services.
 %patch1 -p0 -b .utilonly
 %patch2 -p0 -b .prtypes
 %patch7 -p0 -b .include_prtypes
-pushd nss
 %patch8 -p1 -b .tls12_mechs
-%patch9 -p1 -b .various_flaws
+pushd nss
 %patch10 -p1 -b .cve-2016-1950
 popd
 
@@ -98,11 +97,13 @@ NSPR_LIB_DIR=`/usr/bin/pkg-config --libs-only-L nspr | sed 's/-L//'`
 export NSPR_INCLUDE_DIR
 export NSPR_LIB_DIR
 
-NSS_USE_SYSTEM_SQLITE=1
-export NSS_USE_SYSTEM_SQLITE
+export NSS_USE_SYSTEM_SQLITE=1
 
-NSS_BUILD_NSSUTIL_ONLY=1
-export NSS_BUILD_NSSUTIL_ONLY
+export NSS_BUILD_UTIL_ONLY=1
+
+# external tests are not suitable for nss-util and
+# won't compile as they depend on ssl
+export NSS_DISABLE_GTESTS=1
 
 %ifnarch noarch
 %if 0%{__isa_bits} == 64
@@ -238,6 +239,10 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Wed Mar 30 2016 Kai Engert <kaie@redhat.com> - 3.21.0-2.2
+- Rebase to nss-util from nss 3.21
+- Add aliases for naming compatibility with prior release
+
 * Thu Mar 03 2016 Kai Engert <kaie@redhat.com> - 3.19.1-9
 - Actually apply the fix for CVE-2016-1950 from NSS 3.19.2.3 ...
 

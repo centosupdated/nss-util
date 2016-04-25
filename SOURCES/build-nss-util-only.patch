@@ -65,7 +65,7 @@ diff -up nss/lib/Makefile.utilonly nss/lib/Makefile
  DBM_SRCDIR = dbm  # Add the dbm directory to DIRS.
  endif
  
-+ifeq ($(NSS_BUILD_NSSUTIL_ONLY),1)
++ifeq ($(NSS_BUILD_UTIL_ONLY),1)
 +SYSINIT_SRCDIR=
 +endif
 +
@@ -87,7 +87,7 @@ diff -up nss/lib/manifest.mn.utilonly nss/lib/manifest.mn
 -	libpkix \
 -	certdb certhigh pk11wrap cryptohi nss \
 -	$(ZLIB_SRCDIR) ssl \
--	pkcs12 pkcs7 smime \
+-	pkcs7 pkcs12 smime \
 -	crmf jar \
 -	ckfw $(SYSINIT_SRCDIR) \
  	$(NULL)
