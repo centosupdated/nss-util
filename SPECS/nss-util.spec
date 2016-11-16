@@ -4,8 +4,8 @@
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
-Version:          3.21.0
-Release:          2.2%{?dist}
+Version:          3.21.3
+Release:          1.1%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -41,7 +41,6 @@ Patch7: pkcs1sig-include-prtypes.patch
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=951455
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=923089
 Patch8: nss-util-3.19.1-tls12-mechanisms.patch
-Patch10: cve-2016-1950.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -66,9 +65,6 @@ Header and library files for doing development with Network Security Services.
 %patch2 -p0 -b .prtypes
 %patch7 -p0 -b .include_prtypes
 %patch8 -p1 -b .tls12_mechs
-pushd nss
-%patch10 -p1 -b .cve-2016-1950
-popd
 
 
 %build
@@ -239,21 +235,25 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
-* Wed Mar 30 2016 Kai Engert <kaie@redhat.com> - 3.21.0-2.2
+* Wed Nov 02 2016 Kai Engert <kaie@redhat.com> - 3.21.3-1.1
+- rebuild
+
+* Mon Oct 24 2016 Daiki Ueno <dueno@redhat.com> - 3.21.3-1
+- Rebase to nss-3.21.3
+- Remove patch for CVE-2016-1950, which is included in the release
+- Related: Bug 1347908
+
+* Mon Apr 18 2016 Elio Maldonado <emaldona@redhat.com> - 3.21.0-4
+- Manual merge from the rhel-7.2 branch
+- Fix one alias for naming compatibility with prior release
+- Remove an unused patch
+
+* Mon Feb 22 2016 Kai Engert <kaie@redhat.com> - 3.21.0-3
+- Added upstream patch for CVE-2016-1950
+
+* Thu Jan 28 2016 Elio Maldonado <emaldona@redhat.com> - 3.21.0-1
 - Rebase to nss-util from nss 3.21
-- Add aliases for naming compatibility with prior release
-
-* Thu Mar 03 2016 Kai Engert <kaie@redhat.com> - 3.19.1-9
-- Actually apply the fix for CVE-2016-1950 from NSS 3.19.2.3 ...
-
-* Thu Feb 25 2016 Kai Engert <kaie@redhat.com> - 3.19.1-8
-- Fix a spec file syntax error
-
-* Thu Feb 25 2016 Kai Engert <kaie@redhat.com> - 3.19.1-7
-- Rebuild to ensure use of correct NSPR.
-
-* Wed Feb 24 2016 Kai Engert <kaie@redhat.com> - 3.19.1-6
-- Include the fix for CVE-2016-1950 from NSS 3.19.2.3
+- Resolves: Bug 1297940 - Rebase RHEL 7.3 to NSS-util 3.21 in preparation for Firefox 45
 
 * Fri Nov 20 2015 Elio Maldonado <emaldona@redhat.com> - 3.19.1-5
 - Merge security fix from the RHEL-7.1 branch
