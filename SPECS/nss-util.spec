@@ -1,10 +1,10 @@
-%global nspr_version 4.11.0
+%global nspr_version 4.13.1
 # adjust to the very latest build needed
-%global nspr_build_version -1
+%global nspr_build_version -1.0
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
-Version:          3.21.3
+Version:          3.28.2
 Release:          1.1%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
@@ -33,14 +33,14 @@ Source1:          nss-split-util.sh
 Source2:          nss-util.pc.in
 Source3:          nss-util-config.in
 
-# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1186917
-Patch1: build-nss-util-only.patch
 # Local patches
 Patch2: hasht-dont-include-prtypes.patch
 Patch7: pkcs1sig-include-prtypes.patch
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=951455
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=923089
 Patch8: nss-util-3.19.1-tls12-mechanisms.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1340103
+Patch9: nss-util-ecpoint-encoding.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -61,10 +61,12 @@ Header and library files for doing development with Network Security Services.
 
 %prep
 %setup -q
-%patch1 -p0 -b .utilonly
 %patch2 -p0 -b .prtypes
 %patch7 -p0 -b .include_prtypes
 %patch8 -p1 -b .tls12_mechs
+pushd nss
+%patch9 -p1 -b .ecpoint-encoding
+popd
 
 
 %build
@@ -199,6 +201,7 @@ done
 # these are marked as public export in nss/lib/util/manifest.mk
 %{_includedir}/nss3/base64.h
 %{_includedir}/nss3/ciferfam.h
+%{_includedir}/nss3/eccutil.h
 %{_includedir}/nss3/hasht.h
 %{_includedir}/nss3/nssb64.h
 %{_includedir}/nss3/nssb64t.h
@@ -235,6 +238,14 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Fri Feb 17 2017 Daiki Ueno <dueno@redhat.com> - 3.28.2-1.1
+- Prevent ABI incompatibility of SECKEYECPublicKey structure
+
+* Fri Feb 10 2017 Daiki Ueno <dueno@redhat.com> - 3.28.2-1.0
+- Rebase to nss-3.28.1
+- Remove upstreamed build-nss-util-only.patch
+- Package new header eccutil.h
+
 * Wed Nov 02 2016 Kai Engert <kaie@redhat.com> - 3.21.3-1.1
 - rebuild
 
