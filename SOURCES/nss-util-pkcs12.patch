@@ -1,0 +1,45 @@
+# HG changeset patch
+# User Daiki Ueno <dueno@redhat.com>
+# Date 1481829086 -3600
+#      Thu Dec 15 20:11:26 2016 +0100
+# Node ID 6d66c2c24e4d9d1ad12a7065c55ef1c9fe143057
+# Parent  35ecce23718136f99ca9537007481b4774c57e68
+Bug 1268143 - pk12util can't import PKCS#12 files with SHA-256 MAC, r=rrelyea
+
+diff --git a/lib/util/pkcs11n.h b/lib/util/pkcs11n.h
+--- a/lib/util/pkcs11n.h
++++ b/lib/util/pkcs11n.h
+@@ -222,6 +222,12 @@
+ #define CKM_NSS_CHACHA20_KEY_GEN (CKM_NSS + 27)
+ #define CKM_NSS_CHACHA20_POLY1305 (CKM_NSS + 28)
+ 
++/* Additional PKCS #12 PBE algorithms defined in v1.1 */
++#define CKM_NSS_PKCS12_PBE_SHA224_HMAC_KEY_GEN (CKM_NSS + 29)
++#define CKM_NSS_PKCS12_PBE_SHA256_HMAC_KEY_GEN (CKM_NSS + 30)
++#define CKM_NSS_PKCS12_PBE_SHA384_HMAC_KEY_GEN (CKM_NSS + 31)
++#define CKM_NSS_PKCS12_PBE_SHA512_HMAC_KEY_GEN (CKM_NSS + 32)
++
+ /*
+  * HISTORICAL:
+  * Do not attempt to use these. They are only used by NETSCAPE's internal
+# HG changeset patch
+# User Daiki Ueno <dueno@redhat.com>
+# Date 1485768835 -3600
+#      Mon Jan 30 10:33:55 2017 +0100
+# Node ID 09d1a0757431fa52ae025138da654c698141971b
+# Parent  806c3106536feea0827ec54729a52b5cbac8a496
+Bug 1268141 - pk12util can't import PKCS#12 files encrypted with AES-128-CBC, r=rrelyea
+
+diff --git a/lib/util/ciferfam.h b/lib/util/ciferfam.h
+--- a/lib/util/ciferfam.h
++++ b/lib/util/ciferfam.h
+@@ -52,6 +52,9 @@
+ #define PKCS12_RC4_128 (CIPHER_FAMILYID_PKCS12 | 0012)
+ #define PKCS12_DES_56 (CIPHER_FAMILYID_PKCS12 | 0021)
+ #define PKCS12_DES_EDE3_168 (CIPHER_FAMILYID_PKCS12 | 0022)
++#define PKCS12_AES_CBC_128 (CIPHER_FAMILYID_PKCS12 | 0031)
++#define PKCS12_AES_CBC_192 (CIPHER_FAMILYID_PKCS12 | 0032)
++#define PKCS12_AES_CBC_256 (CIPHER_FAMILYID_PKCS12 | 0033)
+ 
+ /* SMIME version numbers are negative, to avoid colliding with SSL versions */
+ #define SMIME_LIBRARY_VERSION_1_0 -0x0100

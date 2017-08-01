@@ -5,7 +5,7 @@
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
 Version:          3.28.4
-Release:          1.0%{?dist}
+Release:          3%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -39,6 +39,13 @@ Patch7: pkcs1sig-include-prtypes.patch
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=951455
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=923089
 Patch8: nss-util-3.19.1-tls12-mechanisms.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1334976
+Patch9: nss-util-mozilla-ca-policy.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1268143
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1268141
+Patch10: nss-util-pkcs12.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1319856
+Patch11: nss-util-policy-double-newline.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -62,6 +69,11 @@ Header and library files for doing development with Network Security Services.
 %patch2 -p0 -b .prtypes
 %patch7 -p0 -b .include_prtypes
 %patch8 -p1 -b .tls12_mechs
+pushd nss
+%patch9 -p1 -b .mozilla_ca_policy
+%patch10 -p1 -b .pkcs12
+%patch11 -p1 -b .policy_double_newline
+popd
 
 
 %build
@@ -233,8 +245,17 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
-* Fri Apr  7 2017 Daiki Ueno <dueno@redhat.com> - 3.28.4-1.0
-- Rebase to nss-3.28.4 to accommodate base64 encoding issue
+* Mon May 15 2017 Daiki Ueno <dueno@redhat.com> - 3.28.4-3
+- Backport patch to allow empty line at the end of policy file
+
+* Thu Apr 20 2017 Daiki Ueno <dueno@redhat.com> - 3.28.4-2
+- Rebase to nss-3.28.4
+
+* Thu Mar  9 2017 Daiki Ueno <dueno@redhat.com> - 3.28.3-3
+- Backport necessary constant definitions
+
+* Thu Mar  2 2017 Daiki Ueno <dueno@redhat.com> - 3.28.3-2
+- Rebase to nss-3.28.3
 
 * Fri Feb 17 2017 Daiki Ueno <dueno@redhat.com> - 3.28.2-1.1
 - Prevent ABI incompatibility of SECKEYECPublicKey structure
@@ -243,9 +264,6 @@ done
 - Rebase to nss-3.28.1
 - Remove upstreamed build-nss-util-only.patch
 - Package new header eccutil.h
-
-* Wed Nov 02 2016 Kai Engert <kaie@redhat.com> - 3.21.3-1.1
-- rebuild
 
 * Mon Oct 24 2016 Daiki Ueno <dueno@redhat.com> - 3.21.3-1
 - Rebase to nss-3.21.3
