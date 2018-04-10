@@ -1,11 +1,11 @@
-%global nspr_version 4.13.1
+%global nspr_version 4.17.0
 # adjust to the very latest build needed
-%global nspr_build_version -1.0
+%global nspr_build_version -1
 
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
-Version:          3.28.4
-Release:          3%{?dist}
+Version:          3.34.0
+Release:          2%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -39,13 +39,8 @@ Patch7: pkcs1sig-include-prtypes.patch
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=951455
 # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=923089
 Patch8: nss-util-3.19.1-tls12-mechanisms.patch
-# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1334976
-Patch9: nss-util-mozilla-ca-policy.patch
-# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1268143
-# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1268141
-Patch10: nss-util-pkcs12.patch
-# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1319856
-Patch11: nss-util-policy-double-newline.patch
+# Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=1312142
+Patch9: nss-util-ecc-defaults.patch
 
 %description
 Utilities for Network Security Services and the Softoken module
@@ -70,9 +65,7 @@ Header and library files for doing development with Network Security Services.
 %patch7 -p0 -b .include_prtypes
 %patch8 -p1 -b .tls12_mechs
 pushd nss
-%patch9 -p1 -b .mozilla_ca_policy
-%patch10 -p1 -b .pkcs12
-%patch11 -p1 -b .policy_double_newline
+%patch9 -p1 -b .ecc_defaults
 popd
 
 
@@ -224,6 +217,7 @@ done
 %{_includedir}/nss3/pkcs11p.h
 %{_includedir}/nss3/pkcs11t.h
 %{_includedir}/nss3/pkcs11u.h
+%{_includedir}/nss3/pkcs11uri.h
 %{_includedir}/nss3/pkcs1sig.h
 %{_includedir}/nss3/portreg.h
 %{_includedir}/nss3/secasn1.h
@@ -245,6 +239,18 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Tue Jan 16 2018 Daiki Ueno <dueno@redhat.com> - 3.34.0-2
+- Recognize "ECC" flag in slotFlags
+
+* Thu Nov 23 2017 Daiki Ueno <dueno@redhat.com> - 3.34.0-1
+- Rebase to nss-3.34
+
+* Mon Oct 30 2017 Daiki Ueno <dueno@redhat.com> - 3.34.0-0.1.beta1
+- Rebase to nss-3.34-beta1
+
+* Fri Oct  6 2017 Daiki Ueno <dueno@redhat.com> - 3.33.0-1
+- Rebase to nss-3.33
+
 * Mon May 15 2017 Daiki Ueno <dueno@redhat.com> - 3.28.4-3
 - Backport patch to allow empty line at the end of policy file
 
