@@ -1,7 +1,7 @@
-%global nspr_version 4.21.0
+%global nspr_version 4.25.0
 # adjust to the very latest build needed
 %global nspr_build_version -1
-%global nss_util_version 3.44.0
+%global nss_util_version 3.53.1
 
 # The upstream omits the trailing ".0", while we need it for
 # consistency with the pkg-config version:
@@ -14,7 +14,7 @@ rpm.define(string.format("nss_util_archive_version %s",
 Summary:          Network Security Services Utilities Library
 Name:             nss-util
 Version:          %{nss_util_version}
-Release:          4%{?dist}
+Release:          1%{?dist}
 License:          MPLv2.0
 URL:              http://www.mozilla.org/projects/security/pki/nss/
 Group:            System Environment/Libraries
@@ -51,12 +51,12 @@ Patch8: nss-util-3.19.1-tls12-mechanisms.patch
 # To revert the change in:
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1377940
 Patch9: nss-util-sql-default.patch
-# https://bugzilla.mozilla.org/show_bug.cgi?id=1546229
-Patch10: nss-util-ike-patch.patch
-# https://bugzilla.mozilla.org/show_bug.cgi?id=1473806
-Patch11: nss-util-fix-public-key-from-priv.patch
-# https://bugzilla.mozilla.org/show_bug.cgi?id=1515342
-Patch12: nss-util-3.44-handle-malformed-ecdh.patch
+# Local patch: disable MD5 (also MD2 and MD4) completely
+# https://bugzilla.redhat.com/show_bug.cgi?id=1849938
+Patch10: nss-util-disable-md5.patch
+# For compatibility reasons, we stick with the old PKCS #11 2.40
+# definition of CK_GCM_PARAMS:
+Patch11: nss-util-gcm-param-default-pkcs11v2.patch
 
 
 %description
@@ -83,11 +83,8 @@ Header and library files for doing development with Network Security Services.
 %patch8 -p1 -b .tls12_mechs
 pushd nss
 %patch9 -p1 -R -b .sql-default
-%patch10 -p1 -b .ike_mechs
-popd
-%patch11 -p1 -b .pub_priv_mechs
-pushd nss
-%patch12 -p1 -b .handle-malformed-ecdh
+%patch10 -p1 -b .disable-md5
+%patch11 -p1 -b .pkcs11v2
 popd
 
 
@@ -103,6 +100,12 @@ export BUILD_OPT
 
 # Generate symbolic info for debuggers
 XCFLAGS=$RPM_OPT_FLAGS
+
+# -std=c99 is the default since 3.48, which causes that some functions
+# (e.g., putenv) are not declared under older glibc (<= 2.19), without
+# explicitly set feature test macros:
+# https://bugzilla.mozilla.org/show_bug.cgi?id=1590972
+XCFLAGS+=" -D_SVID_SOURCE"
 export XCFLAGS
 
 PKG_CONFIG_ALLOW_SYSTEM_LIBS=1
@@ -133,8 +136,8 @@ export USE_64
 %endif
 
 # make util
-%{__make} -C ./nss/coreconf
-%{__make} -C ./nss
+%{__make} -C ./nss all
+%{__make} -C ./nss latest
 
 # Set up our package file
 %{__mkdir_p} ./dist/pkgconfig
@@ -261,6 +264,9 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Mon Jul 20 2020 Daiki Ueno <dueno@redhat.com> - 3.53.1-1
+- Rebase to NSS 3.53.1
+
 * Thu Dec 5 2019 Bob Relyea <rrelyea@redhat.com> - 3.44.0-4
 - Fix segfault on empty or malformed ecdh keys (#1777712)
 

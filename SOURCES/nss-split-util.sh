@@ -58,7 +58,6 @@ cp ${nss_source_dir}/nss/cmd/platrules.mk ${UTIL_WORK}/${util_dir}/nss/cmd
 mkdir ${UTIL_WORK}/${util_dir}/nss/lib
 # copy some files at the top and the util subdirectory recursively
 cp ${nss_source_dir}/nss/lib/Makefile ${UTIL_WORK}/${util_dir}/nss/lib
-cp ${nss_source_dir}/nss/lib/manifest.mn ${UTIL_WORK}/${util_dir}/nss/lib
 cp -a ${nss_source_dir}/nss/lib/util ${UTIL_WORK}/${util_dir}/nss/lib/util
 pushd ${UTIL_WORK}
 # the compressed tar ball for nss-util

@@ -1,14 +1,14 @@
 diff -up ./nss/lib/util/pkcs11t.h.tls12_mechs ./nss/lib/util/pkcs11t.h
---- ./nss/lib/util/pkcs11t.h.tls12_mechs	2017-01-13 16:33:12.199107708 +0100
-+++ ./nss/lib/util/pkcs11t.h	2017-01-13 16:34:12.479625017 +0100
-@@ -1650,6 +1650,10 @@ typedef struct CK_TLS_MAC_PARAMS {
+--- ./nss/lib/util/pkcs11t.h.tls12_mechs	2020-07-21 10:29:05.662324870 +0200
++++ ./nss/lib/util/pkcs11t.h	2020-07-21 10:29:46.368025862 +0200
+@@ -992,6 +992,10 @@ typedef CK_ULONG CK_MECHANISM_TYPE;
  
- typedef CK_TLS_MAC_PARAMS CK_PTR CK_TLS_MAC_PARAMS_PTR;
+ #define CKM_PBA_SHA1_WITH_SHA1_HMAC 0x000003C0UL
  
 +/* aliases for compatibility with prior release */
 +#define CK_TLS12_MAC_PARAMS CK_TLS_MAC_PARAMS
 +#define CK_TLS12_MAC_PARAMS_PTR CK_TLS_MAC_PARAMS_PTR
 +
- /* WTLS is new for version 2.20 */
- typedef struct CK_WTLS_RANDOM_DATA {
-     CK_BYTE_PTR pClientRandom;
+ /* WTLS mechanisms are new for v2.20 */
+ #define CKM_WTLS_PRE_MASTER_KEY_GEN 0x000003D0UL
+ #define CKM_WTLS_MASTER_KEY_DERIVE 0x000003D1UL
