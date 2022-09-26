@@ -1,7 +1,7 @@
-%global nspr_version 4.30.0
+%global nspr_version 4.34.0
 # adjust to the very latest build needed
 %global nspr_build_version -1
-%global nss_util_version 3.67.0
+%global nss_util_version 3.79.0
 
 # The upstream omits the trailing ".0", while we need it for
 # consistency with the pkg-config version:
@@ -264,6 +264,9 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Thu Jun 2 2022 Bob Relyea <rrelyea@redhat.com> - 3.79.0-1
+- Rebase to NSS 3.79
+
 * Thu Jun 17 2021 Bob Relyea <rrelyea@redhat.com> - 3.67.0-1
 - Rebase to NSS 3.66
 
