@@ -1,7 +1,7 @@
-%global nspr_version 4.34.0
+%global nspr_version 4.35.0
 # adjust to the very latest build needed
 %global nspr_build_version -1
-%global nss_util_version 3.79.0
+%global nss_util_version 3.90.0
 
 # The upstream omits the trailing ".0", while we need it for
 # consistency with the pkg-config version:
@@ -57,6 +57,10 @@ Patch10: nss-util-disable-md5.patch
 # For compatibility reasons, we stick with the old PKCS #11 2.40
 # definition of CK_GCM_PARAMS:
 Patch11: nss-util-gcm-param-default-pkcs11v2.patch
+Patch60: nss-util-3.79-fips.patch
+#ems policy. needs to upstream
+Patch70: nss-util-3.90-add-ems-policy.patch
+
 
 
 %description
@@ -78,13 +82,15 @@ Header and library files for doing development with Network Security Services.
 
 %prep
 %setup -q -n %{name}-%{nss_util_archive_version}
-%patch2 -p0 -b .prtypes
-%patch7 -p0 -b .include_prtypes
-%patch8 -p1 -b .tls12_mechs
+%patch -P2 -p0 -b .prtypes
+%patch -P7 -p0 -b .include_prtypes
+%patch -P8 -p1 -b .tls12_mechs
 pushd nss
-%patch9 -p1 -R -b .sql-default
-%patch10 -p1 -b .disable-md5
-%patch11 -p1 -b .pkcs11v2
+%patch -P9 -p1 -R -b .sql-default
+%patch -P10 -p1 -b .disable-md5
+%patch -P11 -p1 -b .pkcs11v2
+%patch -P60 -p1 -b .fips
+%patch -P70 -p1 -b .ems
 popd
 
 
@@ -264,6 +270,10 @@ done
 %{_includedir}/nss3/templates/templates.c
 
 %changelog
+* Tue Jun 20 2023 Bob Relyea <rrelyea@redhat.com> - 3.90.0-1
+- Rebase to NSS 3.90
+- Replace deprecate %patchN syntax
+
 * Thu Jun 2 2022 Bob Relyea <rrelyea@redhat.com> - 3.79.0-1
 - Rebase to NSS 3.79
 
